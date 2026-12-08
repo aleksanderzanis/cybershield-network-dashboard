@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1020">
+  <title>CyberShield | Network Security</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="CyberShield home">
+        <span class="brand-mark">◇</span>
+        <span>Cyber<span class="brand-accent">Shield</span></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-item active" href="#overview"><span class="nav-icon">▦</span> Overview</a>
+        <a class="nav-item" href="#devices"><span class="nav-icon">⌘</span> Network devices</a>
+        <a class="nav-item" href="#activity"><span class="nav-icon">◷</span> Scan activity</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-label">SYSTEM</div>
+        <div class="local-card">
+          <span class="pulse-dot"></span>
+          <div><strong>Local-only mode</strong><small>Dashboard stays on this Mac</small></div>
+        </div>
+        <div class="sidebar-foot">CYBERSHIELD <span>·</span> BEGINNER LAB</div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">SECURITY WORKSPACE / NETWORK</div>
+          <h1>Network overview</h1>
+        </div>
+        <div class="top-actions">
+          <span class="local-pill"><span class="pulse-dot"></span> LOCAL SESSION</span>
+          <button class="button button-primary" id="scanButton"><span class="button-symbol">↻</span> Scan network</button>
+        </div>
+      </header>
+
+      <section class="welcome-row">
+        <div>
+          <h2>Your network, at a glance.</h2>
+          <p>Discover devices visible to your Mac on the current private network.</p>
+        </div>
+        <div class="scan-state" id="scanState"><span class="state-dot"></span><span id="scanMessage">Waiting for first scan</span></div>
+      </section>
+
+      <section class="stats-grid" aria-label="Network summary">
+        <article class="stat-card">
+          <div class="stat-top"><span>Devices discovered</span><span class="stat-icon blue">⌘</span></div>
+          <div class="stat-value" id="deviceCount">—</div>
+          <div class="stat-foot">Visible in the latest scan</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Your Mac</span><span class="stat-icon violet">▣</span></div>
+          <div class="stat-value stat-ip" id="localIp">—</div>
+          <div class="stat-foot">Local IPv4 address</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Default gateway</span><span class="stat-icon teal">⌂</span></div>
+          <div class="stat-value stat-ip" id="gateway">—</div>
+          <div class="stat-foot">Usually your router</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Network range</span><span class="stat-icon amber">⌗</span></div>
+          <div class="stat-value stat-network" id="networkRange">—</div>
+          <div class="stat-foot">Private subnet scanned</div>
+        </article>
+      </section>
+
+      <section class="panel device-panel" id="devices">
+        <div class="panel-header">
+          <div>
+            <div class="eyebrow">INVENTORY</div>
+            <h3>Discovered devices</h3>
+            <p class="panel-subtitle">Names and manufacturers are best-effort hints, not guaranteed identification.</p>
+          </div>
+          <div class="table-tools">
+            <label class="search-box"><span>⌕</span><input id="deviceSearch" type="search" placeholder="Search devices…" aria-label="Search devices"></label>
+            <button class="button button-quiet" id="exportButton" disabled>↓ Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>DEVICE</th><th>IP ADDRESS</th><th>MANUFACTURER</th><th>MAC ADDRESS</th><th>STATUS</th><th></th></tr></thead>
+            <tbody id="deviceRows"><tr><td colspan="6" class="empty-cell"><div class="empty-icon">⌘</div><strong>No scan results yet</strong><span>Press “Scan network” to discover devices on your private network.</span></td></tr></tbody>
+          </table>
+        </div>
+        <div class="table-footer"><span id="tableCount">Waiting for scan</span><span>Current Mac · Private network only</span></div>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="panel info-panel" id="activity">
+          <div class="eyebrow">LATEST ACTIVITY</div>
+          <h3>Scan activity</h3>
+          <div class="activity-line"><span class="activity-marker"></span><div><strong id="activityTitle">Ready to scan</strong><p id="activityDetail">Your first scan will appear here.</p><small id="lastScan">No scan yet</small></div></div>
+        </article>
+        <article class="panel note-panel">
+          <div class="note-icon">ⓘ</div>
+          <div><h3>Know what this scan can see</h3><p>This dashboard combines ping responses with your Mac’s ARP cache. Sleeping devices and devices that block ping may not appear. Your router’s connected-client page is the authoritative device list.</p></div>
+        </article>
+      </section>
+
+      <footer class="page-footer"><span>CYBERSHIELD NETWORK SECURITY</span><span>Local dashboard · Not a full security audit</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" aria-label="Close details">×</button>
+      <div class="eyebrow">DEVICE INSPECTION</div>
+      <h2 id="modalTitle">Device details</h2>
+      <p class="modal-ip" id="modalIp"></p>
+      <div class="modal-summary" id="modalSummary"></div>
+      <div class="port-heading"><strong>Common TCP ports</strong><span>Selected device on your local subnet</span></div>
+      <div id="portResults" class="port-results"><div class="loading-text">Choose a device to inspect.</div></div>
+      <p class="modal-note">Only a small set of common TCP ports is checked. A closed or filtered port does not prove a device is secure.</p>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
